@@ -1,0 +1,44 @@
+[
+  {
+    "id": "l_bracket",
+    "name": "L-bracket",
+    "prompt": "L-bracket, 60x40x30mm, 4mm wall thickness, two 5mm mounting holes centered on the base",
+    "expected": {
+      "bbox_mm": [60.0, 40.0, 30.0],
+      "wall_mm": 4.0,
+      "hole_count": 2,
+      "hole_diameter_mm": 5.0,
+      "volume_mm3": 15683.93,
+      "volume_tol_mm3": 50.0,
+      "watertight": true
+    }
+  },
+  {
+    "id": "flange_plate",
+    "name": "Flange plate",
+    "prompt": "Rectangular flange plate 80x50x6mm with a centered 20mm bore and four 6mm mounting holes near the corners",
+    "expected": {
+      "bbox_mm": [80.0, 50.0, 6.0],
+      "wall_mm": 6.0,
+      "hole_count": 5,
+      "hole_diameter_mm": 6.0,
+      "volume_mm3": 20746.0,
+      "volume_tol_mm3": 400.0,
+      "watertight": true
+    }
+  },
+  {
+    "id": "u_channel",
+    "name": "U-channel",
+    "prompt": "U-channel beam 100x40x30mm, 3mm wall thickness, open along +Y",
+    "expected": {
+      "bbox_mm": [100.0, 40.0, 30.0],
+      "wall_mm": 3.0,
+      "hole_count": 0,
+      "hole_diameter_mm": 0.0,
+      "volume_mm3": 14520.0,
+      "volume_tol_mm3": 200.0,
+      "watertight": true
+    }
+  }
+]
