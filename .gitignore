@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+build/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg
+
+# Local Sculta install / caches
+.tools/
+.cache/
+third_party/sculta/bin/
+*.tar.gz
+
+# Generated CAD / bulky demo outputs (keep structure via .gitkeep)
+output/**
+!output/.gitkeep
+!output/samples/
+!output/samples/**
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Env
+.env
+.env.*
+!.env.example

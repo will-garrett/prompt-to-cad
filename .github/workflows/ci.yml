@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main, "cursor/**"]
+  pull_request:
+    branches: [master, main]
+
+jobs:
+  test-and-demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CADGEN_CRITIQUE_MODE: offline
+      SCULTA_PREFIX: ${{ github.workspace }}/.tools/sculta
+      SCULTA_BIN: ${{ github.workspace }}/.tools/sculta/bin/sculta
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Cache Sculta binary
+        uses: actions/cache@v4
+        with:
+          path: .tools/sculta
+          key: sculta-0.4.7-72f85d57e766fcaab7cf7d23e638c77cd653566a-${{ runner.os }}-${{ runner.arch }}
+
+      - name: Install Sculta v0.4.7
+        run: bash scripts/install_sculta.sh
+
+      - name: Install Python package
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      - name: Verify Sculta
+        run: |
+          "$SCULTA_BIN" --version
+          test "$("$SCULTA_BIN" --version)" = "sculta 0.4.7"
+
+      - name: Pytest
+        run: python -m pytest -q
+
+      - name: L-bracket demo (cadgen)
+        run: |
+          python cli.py \
+            --prompt "L-bracket, 60x40x30mm, 4mm wall thickness, two 5mm mounting holes centered on the base" \
+            --out output/part1 \
+            --critique offline \
+            --max-iters 3
+
+      - name: Verify demo artifacts
+        run: |
+          set -euo pipefail
+          test -f output/part1/final.glb
+          test -f output/part1/final.stl
+          test -f output/part1/final.step
+          test -f output/part1/before_after.png
+          test -f output/part1/iter_0/contact_sheet.png
+          test -f output/part1/dimensional_summary.json
+          test -f output/part1/result.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          r = json.loads(Path("output/part1/result.json").read_text())
+          assert r["passed"] is True
+          assert r["critique_mode"] == "offline_fallback"
+          assert len(r["iterations"]) >= 2
+          assert r["iterations"][0]["critique"]["passed"] is False
+          assert r["iterations"][-1]["critique"]["passed"] is True
+          s = json.loads(Path("output/part1/dimensional_summary.json").read_text())
+          size = s["actual"]["size_mm"]
+          assert abs(size[0] - 60) < 0.75 and abs(size[1] - 40) < 0.75 and abs(size[2] - 30) < 0.75
+          assert s["actual"]["bore_count"] >= 2
+          print("demo verification OK")
+          PY
+
+      - name: Upload demo artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: l-bracket-demo
+          path: |
+            output/part1/before_after.png
+            output/part1/dimensional_summary.json
+            output/part1/result.json
+            output/part1/final.*
+            output/part1/iter_*/contact_sheet.png
+          if-no-files-found: warn

@@ -1,0 +1,8 @@
+# Pinned Sculta release integrated by prompt-to-cad.
+# Source: https://github.com/wrong-nebula/sculta
+VERSION=0.4.7
+GIT_TAG=v0.4.7
+GIT_COMMIT=72f85d57e766fcaab7cf7d23e638c77cd653566a
+RELEASE_URL=https://github.com/wrong-nebula/sculta/releases/tag/v0.4.7
+INSTALL_SCRIPT=scripts/install_sculta.sh
+NOTES='Native CLI includes eval/lint/render/draw/inspect/convert/spec; built-in zero-GPU PNG studio renderer (quad/front/back/right/left/top/iso). Export: glb/gltf/obj/stl/3mf/step/png/svg and more.'
